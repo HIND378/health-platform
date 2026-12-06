@@ -7,12 +7,13 @@ class OrdonnanceBase(BaseModel):
 
 
 class OrdonnanceCreate(OrdonnanceBase):
-    dossier_id: UUID
+    # Optionnel : le frontend ne propose pas encore de sélecteur de dossier.
+    dossier_id: Optional[UUID] = None
     patient_id: UUID
     dosage: str
     frequence: str
     date_debut: date
-    date_fin: date
+    date_fin: Optional[date] = None
     renouvelable: bool
     
 

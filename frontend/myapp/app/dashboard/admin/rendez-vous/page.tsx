@@ -43,11 +43,14 @@ export default function AdminRendezVousPage() {
   const handleReminder = async (rdv: RendezVous) => {
     const patient = patients.find(p => p.id === rdv.patient_id);
     const medecin = medecins.find(m => m.id === rdv.medecin_id);
-    if (!patient || !medecin) return;
+    if (!patient?.email || !medecin) {
+      alert("Ce patient n'a pas d'adresse e-mail enregistrée.");
+      return;
+    }
     setNotifying(rdv.id);
     try {
       await notificationsApi.sendRdvReminder({
-        to_email: `${patient.prenom.toLowerCase()}.${patient.nom.toLowerCase()}@example.com`,
+        to_email: patient.email,
         patient_name: `${patient.prenom} ${patient.nom}`,
         doctor_name: `${medecin.prenom} ${medecin.nom}`,
         rdv_time: format(new Date(rdv.date_heure), "d MMMM yyyy à HH:mm", { locale: fr }),

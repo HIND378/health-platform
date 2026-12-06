@@ -11,7 +11,7 @@ import {
 const patientNav = [
   { href: "/dashboard/patient", icon: LayoutDashboard, label: "Tableau de bord" },
   { href: "/dashboard/patient/rendez-vous", icon: Calendar, label: "Rendez-vous" },
-  { href: "/dashboard/patient/dossier", icon: FolderOpen, label: "Mon dossier" },
+  { href: "/dashboard/patient/dossiers", icon: FolderOpen, label: "Mon dossier" },
   { href: "/dashboard/patient/ordonnances", icon: FileText, label: "Ordonnances" },
   { href: "/dashboard/patient/analyses", icon: FlaskConical, label: "Analyses" },
   { href: "/dashboard/patient/predict", icon: Brain, label: "Prédiction IA" },

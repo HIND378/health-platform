@@ -15,7 +15,7 @@ router = APIRouter()
 @router.get("/patients")
 def get_patients(db: Session = Depends(get_db),
                  user=Depends(get_current_user)):
-    user_id = user["sub"]  # UUID string
+    user_id = UUID(str(user["sub"]))  # JWT sub (string) → UUID
 
     # 👑 Superadmin
     if user["role"] == "superadmin":
@@ -53,7 +53,7 @@ def get_patients(db: Session = Depends(get_db),
 @router.get("/medecins")
 def get_medecins(db: Session = Depends(get_db),
                  user=Depends(get_current_user)):
-    user_id = user["sub"]  
+    user_id = UUID(str(user["sub"]))
     # 👑 Superadmin OR 👤 Patient
     if user["role"] in ["superadmin", "patient"]:
         return db.query(Medecin).all()

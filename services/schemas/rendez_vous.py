@@ -5,7 +5,9 @@ from datetime import datetime, date
 class RendezVousBase(BaseModel):
     date_heure: datetime
     duree_min: int
-    statut: str
+    # Le statut est fixé côté serveur ("en_attente" à la création).
+    # Optionnel ici pour ne pas bloquer les clients qui ne l'envoient pas.
+    statut: Optional[str] = "en_attente"
 
 
 class RendezVousCreate(RendezVousBase):

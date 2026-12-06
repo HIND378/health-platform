@@ -12,7 +12,7 @@ def create_resultat(db: Session, data, user):
 
     # 🔹 get medecin
     medecin = db.query(Medecin).filter(
-        Medecin.user_id == user["sub"]
+        Medecin.user_id == UUID(str(user["sub"]))
     ).first()
 
     if not medecin:
@@ -29,6 +29,7 @@ def create_resultat(db: Session, data, user):
     resultat = ResultatAnalyse(
         patient_id=patient.id,
         medecin_id=medecin.id,   # 🔥 auto set
+        dossier_id=data.dossier_id,
         type_analyse=data.type_analyse,
         valeurs=data.valeurs,
         statut=data.statut,
@@ -44,7 +45,7 @@ def create_resultat(db: Session, data, user):
 def get_resultats(db: Session, user):
 
     role = user["role"]
-    user_id = user["sub"]
+    user_id = UUID(str(user["sub"]))
 
     if role == "patient":
 
@@ -88,7 +89,7 @@ def update_resultat(db: Session, analyse_id: UUID, data, user):
         raise HTTPException(404, "Résultat d'analyse introuvable")
 
     role = user["role"]
-    user_id = user["sub"]
+    user_id = UUID(str(user["sub"]))
 
     if role == "medecin":
 

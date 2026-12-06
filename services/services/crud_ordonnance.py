@@ -12,7 +12,7 @@ def create_ordonnance(db: Session, data, user):
 
     # 🔹 get medecin
     medecin = db.query(Medecin).filter(
-        Medecin.user_id == user["sub"]
+        Medecin.user_id == UUID(str(user["sub"]))
     ).first()
 
     if not medecin:
@@ -47,7 +47,7 @@ def create_ordonnance(db: Session, data, user):
 def get_ordonnances(db: Session, user):
 
     role = user["role"]
-    user_id = user["sub"]
+    user_id = UUID(str(user["sub"]))
 
     if role == "patient":
 
@@ -91,7 +91,7 @@ def update_ordonnance(db: Session, ordonnance_id: UUID, data, user):
         raise HTTPException(404, "Ordonnance introuvable")
 
     role = user["role"]
-    user_id = user["sub"]
+    user_id = UUID(str(user["sub"]))
 
     if role == "medecin":
 

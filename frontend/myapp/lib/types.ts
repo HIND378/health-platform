@@ -94,7 +94,9 @@ export interface LoginCredentials {
 }
 export interface Ordonnance {
   id: string; // uuid
-  dossier_id: string; // FK → DossierMedical.id
+  dossier_id?: string | null; // FK → DossierMedical.id (optionnel)
+  patient_id?: string; // FK → Patient.id
+  medecin_id?: string; // FK → Medecin.id
   medicament: string;
   dosage: string;
   frequence: string; // e.g., "1x/jour", "toutes les 8h"

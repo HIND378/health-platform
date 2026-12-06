@@ -9,7 +9,11 @@ from models.patient import Patient
 # -----------------------------
 # 🔹 CREATE RDV (PATIENT)
 # -----------------------------
-def create_rendez_vous(db: Session, user_id: UUID, data):
+def create_rendez_vous(db: Session, user_id, data):
+
+    # Le "sub" du JWT est une string : on le convertit en UUID
+    # pour que la comparaison avec la colonne UUID fonctionne.
+    user_id = UUID(str(user_id))
 
     # 🔹 Convert user → patient
     patient = db.query(Patient).filter(
@@ -58,7 +62,7 @@ def create_rendez_vous(db: Session, user_id: UUID, data):
 def get_rendez_vous(db: Session, user):
 
     role = user["role"]
-    user_id = user["sub"]
+    user_id = UUID(str(user["sub"]))
 
     if role == "patient":
         patient = db.query(Patient).filter(
@@ -92,18 +96,24 @@ def get_rendez_vous(db: Session, user):
 # -----------------------------
 # 🔹 CANCEL RDV (PATIENT ONLY)
 # -----------------------------
-def cancel_rendez_vous(db: Session, rdv_id: UUID, user_id: UUID):
+def cancel_rendez_vous(db: Session, rdv_id: UUID, user_id):
 
     rdv = db.query(RendezVous).filter(RendezVous.id == rdv_id).first()
-    patient = db.query(Patient).filter(Patient.user_id == user_id).first()
+    patient = db.query(Patient).filter(
+        Patient.user_id == UUID(str(user_id))
+    ).first()
 
     if not rdv:
         raise HTTPException(404, "RDV introuvable")
 
+    if not patient:
+        raise HTTPException(404, "Patient introuvable")
+
     if rdv.patient_id != patient.id:
         raise HTTPException(403, "Accès refusé")
 
-    if rdv.statut in ["annulé", "refuse"]:
+    # Statuts cohérents avec ceux écrits ailleurs : "annulé" et "refusé" (avec accents)
+    if rdv.statut in ["annulé", "refusé"]:
         raise HTTPException(400, "RDV déjà traité")
 
     rdv.statut = "annulé"
@@ -125,21 +135,24 @@ def update_rendez_vous(db: Session, rdv_id: UUID, data, user):
         raise HTTPException(404, "RDV introuvable")
 
     role = user["role"]
-    user_id = user["sub"]
+    user_id = UUID(str(user["sub"]))
     medecin = db.query(Medecin).filter(Medecin.user_id == user_id).first()
    
 
     # 🔐 AUTHORIZATION
     if role == "medecin":
+        if not medecin:
+            raise HTTPException(404, "Médecin introuvable")
         if rdv.medecin_id != medecin.id:
             raise HTTPException(403, "Accès refusé")
 
     elif role != "superadmin":
         raise HTTPException(403, "Accès refusé")
 
-    # ❌ Prevent modifying cancelled
-    if rdv.statut == "annule":
-        raise HTTPException(400, "Impossible de modifier un RDV annulé")
+    # ❌ Prevent modifying cancelled or refused RDV
+    # (les statuts en base utilisent les accents : "annulé", "refusé")
+    if rdv.statut in ["annulé", "refusé"]:
+        raise HTTPException(400, "Impossible de modifier un RDV clôturé")
 
     # -----------------------------
     # 🔹 Allowed updates

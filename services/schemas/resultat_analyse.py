@@ -12,8 +12,8 @@ class ResultatAnalyseBase(BaseModel):
 
 class ResultatAnalyseCreate(ResultatAnalyseBase):
     patient_id: UUID
-   
-    dossier_id: UUID
+    # Optionnel : une analyse peut exister sans dossier médical lié.
+    dossier_id: Optional[UUID] = None
     date_resultat: datetime
 
 class ResultatAnalyseUpdate(BaseModel):

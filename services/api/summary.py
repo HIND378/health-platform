@@ -8,11 +8,21 @@ from dotenv import load_dotenv
 load_dotenv()
 router = APIRouter()
 
-api_key = os.getenv("GROQ_API_KEY")
-if not api_key:
-    raise ValueError("GROQ_API_KEY manquante dans le .env")
+# Client Groq initialisé paresseusement : l'API doit pouvoir démarrer
+# même sans GROQ_API_KEY (les endpoints /summary renverront une 503).
+_client = None
 
-client = Groq(api_key=api_key, timeout=15.0)
+def get_groq_client():
+    global _client
+    api_key = os.getenv("GROQ_API_KEY")
+    if not api_key:
+        raise HTTPException(
+            status_code=503,
+            detail="Service IA non configuré : GROQ_API_KEY manquante"
+        )
+    if _client is None:
+        _client = Groq(api_key=api_key, timeout=15.0)
+    return _client
 
 class PatientData(BaseModel):
     patient_name: str
@@ -48,6 +58,7 @@ Format de réponse (JSON pur uniquement):
 }}
 """
     try:
+        client = get_groq_client()
         response = client.chat.completions.create(
             model="llama-3.1-8b-instant",
             messages=[{"role": "user", "content": prompt}],
@@ -73,6 +84,8 @@ Format de réponse (JSON pur uniquement):
             "examens_suggeres": [],
             "priorite": "routine"
         }
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -94,11 +107,14 @@ async def medical_chat(req: ChatRequest):
     messages.append({"role": "user", "content": req.question})
 
     try:
+        client = get_groq_client()
         response = client.chat.completions.create(
             model="llama-3.1-8b-instant",
             messages=messages,
             max_tokens=500
         )
         return {"response": response.choices[0].message.content}
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

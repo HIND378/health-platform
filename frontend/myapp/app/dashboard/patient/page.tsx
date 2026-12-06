@@ -34,7 +34,7 @@ export default function PatientDashboard() {
 
   const stats = [
     { label: "Rendez-vous", value: upcomingRdvs.length, icon: Calendar, color: "var(--accent)", href: "/dashboard/patient/rendez-vous" },
-    { label: "Dossiers médicaux", value: dossiers.length, icon: FolderOpen, color: "var(--accent-2)", href: "/dashboard/patient/dossier" },
+    { label: "Dossiers médicaux", value: dossiers.length, icon: FolderOpen, color: "var(--accent-2)", href: "/dashboard/patient/dossiers" },
     { label: "Ordonnances actives", value: activeOrdonnances.length, icon: FileText, color: "var(--warning)", href: "/dashboard/patient/ordonnances" },
   ];
 

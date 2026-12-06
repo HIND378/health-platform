@@ -62,10 +62,14 @@ export default function MedecinOrdonnancesPage() {
   const handleNotify = async (o: Ordonnance) => {
     const patient = patients.find(p => p.id === (o as any).patient_id);
     if (!patient) return;
+    if (!patient?.email) {
+      alert("Ce patient n'a pas d'adresse e-mail enregistrée.");
+      return;
+    }
     setNotifying(o.id);
     try {
       await notificationsApi.sendMedReminder({
-        to_email: `${patient.prenom.toLowerCase()}.${patient.nom.toLowerCase()}@example.com`,
+        to_email: patient.email,
         patient_name: `${patient.prenom} ${patient.nom}`,
         medication: o.medicament,
         dosage: o.dosage,

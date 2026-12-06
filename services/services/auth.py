@@ -1,7 +1,13 @@
+import os
 from datetime import datetime, timedelta
 from jose import JWTError, jwt
+from dotenv import load_dotenv
 
-SECRET_KEY = "SUPER_SECRET_KEY"
+load_dotenv()
+
+# La clé secrète doit être définie via la variable d'environnement JWT_SECRET.
+# Ne jamais committer de vraie clé dans le code.
+SECRET_KEY = os.getenv("JWT_SECRET", "dev-only-insecure-key-change-me")
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60
 

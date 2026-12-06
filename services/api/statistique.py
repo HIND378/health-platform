@@ -5,11 +5,13 @@ from database import get_db  # your DB session dependency
 from models.patient import Patient
 from models.medecin import Medecin
 from models.rendez_vous import RendezVous
+from dependencies import get_current_user
 
 router = APIRouter()
 
 @router.get("/")
-def get_stats(db: Session = Depends(get_db)):
+def get_stats(db: Session = Depends(get_db),
+              user=Depends(get_current_user)):
     # Count patients
     total_patients = db.query(Patient).count()
     

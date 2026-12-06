@@ -22,10 +22,13 @@ app = FastAPI(
 )
 
 # CORS
+# NB : allow_origins=["*"] est incompatible avec allow_credentials=True
+# (les navigateurs rejettent la combinaison). Le frontend utilise un token
+# Bearer dans le header Authorization, pas des cookies → credentials inutile.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
-    allow_credentials=True,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
